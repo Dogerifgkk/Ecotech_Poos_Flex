@@ -14,12 +14,18 @@ DEPARTAMENTOS = [
     ("Finanzas", "Departamento sin empleados"),
 ]
 
+# (nombre, correo, departamento, dirección, teléfono, inicio de contrato, salario)
 EMPLEADOS = [
-    ("administrador ecotech", "admin@ecotech.cl", "Recursos Humanos"),
-    ("ana lopez", "ana@ecotech.cl", "Soporte"),
-    ("luis perez", "luis@ecotech.cl", "Soporte"),
-    ("marta rojas", "marta@ecotech.cl", "Ventas"),
-    ("pedro soto", "pedro@ecotech.cl", None),   # sin departamento y sin cuenta
+    ("administrador ecotech", "admin@ecotech.cl", "Recursos Humanos",
+     "Av. Apoquindo 4500, Las Condes", "+56 2 2345 6789", "2022-03-01", 1800000),
+    ("ana lopez", "ana@ecotech.cl", "Soporte",
+     "Calle Los Aromos 123, Ñuñoa", "+56 9 1234 5678", "2023-05-15", 950000),
+    ("luis perez", "luis@ecotech.cl", "Soporte",
+     "Pasaje Las Rosas 45, Maipú", "+56 9 8765 4321", "2024-01-08", 900000),
+    ("marta rojas", "marta@ecotech.cl", "Ventas",
+     "Av. Matta 890, Santiago", "+56 9 5555 1234", "2023-09-04", 1100000),
+    ("pedro soto", "pedro@ecotech.cl", None,       # sin departamento y sin cuenta
+     "", "", "2025-02-17", 850000),
 ]
 
 # (usuario, contraseña de prueba, correo del empleado, rol)
@@ -39,10 +45,13 @@ def sembrar():
             deps[nombre] = DepartamentoDAO.insertar(Departamento(nombre, descripcion))
 
     existentes = {e.correo for e in EmpleadoDAO.listar()}
-    for nombre, correo, nombre_dep in EMPLEADOS:
+    for nombre, correo, nombre_dep, direccion, telefono, inicio, salario in EMPLEADOS:
         if correo in existentes:
             continue
-        empleado = EmpleadoDAO.insertar(Empleado(nombre, correo))
+        empleado = EmpleadoDAO.insertar(Empleado(
+            nombre, correo, direccion=direccion, telefono=telefono,
+            fecha_inicio_contrato=inicio, salario=salario))
+
         if nombre_dep is not None:
             deps[nombre_dep].agregar_empleado(empleado)
             EmpleadoDAO.actualizar_departamento(empleado)

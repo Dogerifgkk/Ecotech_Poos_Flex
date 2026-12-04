@@ -1,5 +1,5 @@
 # Class Empleado
-from datetime import date
+from datetime import date, datetime
 
 
 class Empleado:
@@ -7,17 +7,20 @@ class Empleado:
     MAX_NOMBRE = 80
     MIN_CORREO = 5
     MAX_CORREO = 150
+    MAX_DIRECCION = 150
+    MIN_DIGITOS_TELEFONO = 8
+    MAX_DIGITOS_TELEFONO = 15
 
     def __init__(self, nombre, correo, id=None, direccion="",
                  telefono="", fecha_inicio_contrato=None, salario=0.0):
         self.id = id
-        self.nombre = nombre      # pasa por el setter (valida)
-        self.correo = correo      # pasa por el setter (valida)
-        self.direccion = direccion
-        self.telefono = telefono
+        self.nombre = nombre                  # pasa por el setter (valida)
+        self.correo = correo                  # pasa por el setter (valida)
+        self.direccion = direccion            # pasa por el setter (valida)
+        self.telefono = telefono              # pasa por el setter (valida)
         self.fecha_inicio_contrato = fecha_inicio_contrato or date.today()
-        self.salario = salario    # pasa por el setter (valida)
-        self.departamento = None  # pasa por el setter (valida)
+        self.salario = salario                # pasa por el setter (valida)
+        self.departamento = None              # pasa por el setter (valida)
 
     # ---------- validadores reutilizables (también los usa la consola) ----------
     @staticmethod
@@ -49,7 +52,62 @@ class Empleado:
             raise ValueError("El correo requiere usuario y dominio (ej: ana@ecotech.cl).")
         return correo
 
-    # ---------- propiedades ----------
+    @staticmethod
+    def validar_direccion(direccion):
+        if not isinstance(direccion, str):
+            raise ValueError("La dirección debe ser texto.")
+        direccion = " ".join(direccion.split())
+        if len(direccion) > Empleado.MAX_DIRECCION:
+            raise ValueError(
+                f"La dirección admite hasta {Empleado.MAX_DIRECCION} caracteres.")
+        return direccion
+
+    @staticmethod
+    def validar_telefono(telefono):
+        """Vacío es válido (dato opcional). Si trae valor: dígitos, espacios, + - ( )."""
+        if not isinstance(telefono, str):
+            raise ValueError("El teléfono debe ser texto.")
+        telefono = " ".join(telefono.split())
+        if not telefono:
+            return ""
+        if any(not (c.isdigit() or c in "+-() ") for c in telefono):
+            raise ValueError("El teléfono solo admite números, espacios, + - ( ).")
+        digitos = sum(c.isdigit() for c in telefono)
+        if not (Empleado.MIN_DIGITOS_TELEFONO <= digitos <= Empleado.MAX_DIGITOS_TELEFONO):
+            raise ValueError(
+                f"El teléfono debe tener entre {Empleado.MIN_DIGITOS_TELEFONO} "
+                f"y {Empleado.MAX_DIGITOS_TELEFONO} dígitos.")
+        return telefono
+
+    @staticmethod
+    def validar_fecha(fecha):
+        """Acepta un date o un texto 'AAAA-MM-DD'. Devuelve siempre un date."""
+        if isinstance(fecha, datetime):
+            return fecha.date()
+        if isinstance(fecha, date):
+            return fecha
+        if not isinstance(fecha, str):
+            raise ValueError("La fecha debe tener el formato AAAA-MM-DD.")
+        try:
+            return datetime.strptime(fecha.strip()[:10], "%Y-%m-%d").date()
+        except ValueError:
+            raise ValueError("La fecha debe tener el formato AAAA-MM-DD.") from None
+
+    @staticmethod
+    def validar_salario(salario):
+        if isinstance(salario, bool):
+            raise ValueError("El salario debe ser un número.")
+        try:
+            valor = float(salario)
+        except (TypeError, ValueError):
+            raise ValueError("El salario debe ser un número.") from None
+        if valor != valor or valor in (float("inf"), float("-inf")):
+            raise ValueError("El salario debe ser un número.")
+        if valor < 0:
+            raise ValueError("El salario no puede ser negativo")
+        return valor
+
+    # ---------- propiedades (encapsulamiento: cada setter valida) ----------
     @property
     def nombre(self):
         return self._nombre
@@ -67,15 +125,36 @@ class Empleado:
         self._correo = self.validar_correo(valor)
 
     @property
+    def direccion(self):
+        return self._direccion
+
+    @direccion.setter
+    def direccion(self, valor):
+        self._direccion = self.validar_direccion(valor)
+
+    @property
+    def telefono(self):
+        return self._telefono
+
+    @telefono.setter
+    def telefono(self, valor):
+        self._telefono = self.validar_telefono(valor)
+
+    @property
+    def fecha_inicio_contrato(self):
+        return self._fecha_inicio_contrato
+
+    @fecha_inicio_contrato.setter
+    def fecha_inicio_contrato(self, valor):
+        self._fecha_inicio_contrato = self.validar_fecha(valor)
+
+    @property
     def salario(self):
         return self._salario
 
     @salario.setter
     def salario(self, valor):
-        valor = float(valor)
-        if valor < 0:
-            raise ValueError("El salario no puede ser negativo")
-        self._salario = valor
+        self._salario = self.validar_salario(valor)
 
     # Paso 5 · validar la referencia con una propiedad
     @property

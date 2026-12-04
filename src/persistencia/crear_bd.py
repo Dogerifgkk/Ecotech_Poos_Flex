@@ -1,4 +1,5 @@
 # persistencia/crear_bd.py
+from datetime import date
 from persistencia.conexion import obtener_motor, transaccion
 
 SQL_SQLITE = {
@@ -13,6 +14,10 @@ SQL_SQLITE = {
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             nombre TEXT NOT NULL,
             correo TEXT NOT NULL,
+                        direccion TEXT NOT NULL DEFAULT '',
+            telefono TEXT NOT NULL DEFAULT '',
+            fecha_inicio_contrato TEXT,
+            salario REAL NOT NULL DEFAULT 0,
             departamento_id INTEGER REFERENCES departamento(id)
         )''',
     "usuario": '''
@@ -44,6 +49,10 @@ SQL_MYSQL = {
             id INT PRIMARY KEY AUTO_INCREMENT,
             nombre VARCHAR(100) NOT NULL,
             correo VARCHAR(150) NOT NULL,
+                        direccion VARCHAR(150) NOT NULL DEFAULT '',
+            telefono VARCHAR(25) NOT NULL DEFAULT '',
+            fecha_inicio_contrato DATE NULL,
+            salario DOUBLE NOT NULL DEFAULT 0,
             departamento_id INT NULL,
             FOREIGN KEY (departamento_id) REFERENCES departamento(id)
         )''',
@@ -68,31 +77,54 @@ SQL_MYSQL = {
 ORDEN = ["departamento", "empleado", "usuario", "indicador"]   # respeta las FK
 
 
-def _usuario_tiene_rol(cursor):
+def _columnas(cursor, tabla):
+    """Nombres de las columnas que ya tiene una tabla."""
     if obtener_motor() == "sqlite":
-        cursor.execute("PRAGMA table_info(usuario)")
-        return any(fila[1] == "rol" for fila in cursor.fetchall())
-    cursor.execute("SHOW COLUMNS FROM usuario LIKE 'rol'")
-    return cursor.fetchone() is not None
+        cursor.execute(f"PRAGMA table_info({tabla})")
+        return {fila[1] for fila in cursor.fetchall()}
+    cursor.execute(f"SHOW COLUMNS FROM {tabla}")
+    return {fila[0] for fila in cursor.fetchall()}
 
 
-def migrar_usuario_rol(cursor):
-    """Migración: si la tabla usuario es antigua (sin rol), agrega la columna."""
-    if not _usuario_tiene_rol(cursor):
-        if obtener_motor() == "sqlite":
-            cursor.execute(
-                "ALTER TABLE usuario ADD COLUMN rol TEXT NOT NULL DEFAULT 'empleado'")
-        else:
-            cursor.execute(
-                "ALTER TABLE usuario ADD COLUMN rol VARCHAR(10) NOT NULL DEFAULT 'empleado'")
+def _agregar_columnas_faltantes(cursor, tabla, definiciones):
+    """Migración: agrega solo las columnas que la tabla antigua todavía no tiene."""
+    existentes = _columnas(cursor, tabla)
+    for nombre, definicion in definiciones.items():
+        if nombre not in existentes:
+            cursor.execute(f"ALTER TABLE {tabla} ADD COLUMN {nombre} {definicion}")
 
+
+def migrar(cursor):
+    es_sqlite = obtener_motor() == "sqlite"
+    # usuario: columna rol
+    _agregar_columnas_faltantes(cursor, "usuario", {
+        "rol": ("TEXT NOT NULL DEFAULT 'empleado'" if es_sqlite
+                else "VARCHAR(10) NOT NULL DEFAULT 'empleado'"),
+    })
+    # empleado: atributos del UML que antes no se guardaban
+    _agregar_columnas_faltantes(cursor, "empleado", {
+        "direccion": ("TEXT NOT NULL DEFAULT ''" if es_sqlite
+                      else "VARCHAR(150) NOT NULL DEFAULT ''"),
+        "telefono": ("TEXT NOT NULL DEFAULT ''" if es_sqlite
+                     else "VARCHAR(25) NOT NULL DEFAULT ''"),
+        "fecha_inicio_contrato": "TEXT" if es_sqlite else "DATE NULL",
+        "salario": ("REAL NOT NULL DEFAULT 0" if es_sqlite
+                    else "DOUBLE NOT NULL DEFAULT 0"),
+    })
+    # empleados antiguos sin fecha: se les asigna la fecha de hoy
+    marca = "?" if es_sqlite else "%s"
+    cursor.execute(
+        f"UPDATE empleado SET fecha_inicio_contrato = {marca} "
+        "WHERE fecha_inicio_contrato IS NULL",
+        (date.today().isoformat(),),
+    )
 
 def crear_tablas():
     sql = SQL_SQLITE if obtener_motor() == "sqlite" else SQL_MYSQL
     with transaccion() as cursor:
         for tabla in ORDEN:
             cursor.execute(sql[tabla])
-        migrar_usuario_rol(cursor)
+        migrar(cursor)
 
 
 if __name__ == "__main__":

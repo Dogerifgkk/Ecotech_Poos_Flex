@@ -40,6 +40,16 @@ def leer_validado(etiqueta, validador):
         except ValueError as error:
             print(f"{etiqueta} inválido: {error}")
 
+def leer_opcional(etiqueta, validador, defecto):
+    """Campo opcional: Enter vacío conserva el valor por defecto; si escribe, se valida."""
+    while True:
+        valor = input(f"{etiqueta} (Enter para omitir): ")
+        if not valor.strip():
+            return defecto
+        try:
+            return validador(valor)
+        except ValueError as error:
+            print(f"{etiqueta} inválido: {error}")
 
 def ejecutar_seguro(accion, *args):
     """Ejecuta una acción del menú y explica los fallos sin cerrar el programa."""

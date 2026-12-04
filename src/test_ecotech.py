@@ -9,6 +9,8 @@ from unittest import mock
 import bcrypt
 import requests
 
+from src.dominio import empleados as srv
+
 os.environ["DB_ENGINE"] = "sqlite"          # las pruebas siempre usan SQLite temporal
 
 from dominio.indicador import Indicador                      # noqa: E402
@@ -24,7 +26,7 @@ from persistencia.indicador_dao import IndicadorDAO          # noqa: E402
 from persistencia.semilla import sembrar                     # noqa: E402
 from persistencia.usuario_dao import UsuarioDAO              # noqa: E402
 from presentacion import menu_empleados, menu_usuario        # noqa: E402
-from servicios import api_indicadores, empleados as srv      # noqa: E402
+from servicios import api_indicadores      # noqa: E402
 from servicios.autenticacion import autenticar, registrar_usuario  # noqa: E402
 from servicios.indicadores import actualizar_uf, consultar_guardado  # noqa: E402
 from servicios.permisos import exigir_admin, exigir_sesion   # noqa: E402

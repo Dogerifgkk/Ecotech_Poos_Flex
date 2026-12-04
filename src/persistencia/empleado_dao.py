@@ -3,15 +3,20 @@ from persistencia.conexion import marcador, transaccion
 from empleado import Empleado
 from departamento import Departamento
 
-_SELECT = """SELECT e.id, e.nombre, e.correo, d.id, d.nombre, d.descripcion
+_SELECT = """SELECT e.id, e.nombre, e.correo, e.direccion, e.telefono,
+                    e.fecha_inicio_contrato, e.salario,
+                    d.id, d.nombre, d.descripcion
              FROM empleado e
              LEFT JOIN departamento d ON d.id = e.departamento_id"""
 
 
 def _construir(fila):
     """Convierte una fila SQL en un Empleado (con su Departamento si lo tiene)."""
-    id_e, nombre, correo, id_d, nombre_d, desc_d = fila
-    empleado = Empleado(nombre=nombre, correo=correo, id=id_e)
+    (id_e, nombre, correo, direccion, telefono, fecha, salario,
+     id_d, nombre_d, desc_d) = fila
+    empleado = Empleado(nombre=nombre, correo=correo, id=id_e,
+                        direccion=direccion or "", telefono=telefono or "",
+                        fecha_inicio_contrato=fecha, salario=salario or 0)
     if id_d is not None:
         empleado.departamento = Departamento(nombre_d, desc_d or "", id=id_d)
     return empleado
@@ -23,8 +28,11 @@ class EmpleadoDAO:
         m = marcador()
         with transaccion() as cursor:
             cursor.execute(
-                f"INSERT INTO empleado (nombre, correo) VALUES ({m}, {m})",
-                (empleado.nombre, empleado.correo),
+                "INSERT INTO empleado (nombre, correo, direccion, telefono, "
+                f"fecha_inicio_contrato, salario) VALUES ({m}, {m}, {m}, {m}, {m}, {m})",
+                (empleado.nombre, empleado.correo, empleado.direccion,
+                 empleado.telefono, empleado.fecha_inicio_contrato.isoformat(),
+                 empleado.salario),
             )
             empleado.id = cursor.lastrowid
         return empleado
@@ -54,12 +62,16 @@ class EmpleadoDAO:
 
     @staticmethod
     def actualizar(empleado: Empleado):
-        """Guarda nombre y correo. Devuelve cuántas filas cambió (1 si existe)."""
+        """Guarda todos los atributos. Devuelve cuántas filas cambió (1 si existe)."""
         m = marcador()
         with transaccion() as cursor:
             cursor.execute(
-                f"UPDATE empleado SET nombre = {m}, correo = {m} WHERE id = {m}",
-                (empleado.nombre, empleado.correo, empleado.id),
+                f"UPDATE empleado SET nombre = {m}, correo = {m}, direccion = {m}, "
+                f"telefono = {m}, fecha_inicio_contrato = {m}, salario = {m} "
+                f"WHERE id = {m}",
+                (empleado.nombre, empleado.correo, empleado.direccion,
+                 empleado.telefono, empleado.fecha_inicio_contrato.isoformat(),
+                 empleado.salario, empleado.id),
             )
             return cursor.rowcount
 

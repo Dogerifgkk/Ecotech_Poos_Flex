@@ -5,7 +5,7 @@ from dominio.usuario import Usuario
 from persistencia.conexion import ErrorBD
 from presentacion.comun import logger, solicitar_id
 from servicios.autenticacion import autenticar, crear_cuenta_empleado
-from servicios.empleados import buscar_empleado
+from presentacion.menu_empleados import buscar_empleado
 from servicios.permisos import exigir_admin
 
 
