@@ -1,12 +1,12 @@
 # presentacion/menu_empleados.py
 from dominio.reporte import ReporteEmpleados, ReportePorDepartamento
-from dominio.empleados import Empleado
+from empleado import Empleado
 from persistencia.conexion import ErrorIntegridad
 from presentacion.comun import (confirmar, ejecutar_seguro, leer_opcional,
                                 leer_validado, solicitar_id)
 from presentacion.menu_indicadores import menu_indicadores
 
-
+from servicios import empleados as servicio
 from servicios.permisos import exigir_admin
 
 

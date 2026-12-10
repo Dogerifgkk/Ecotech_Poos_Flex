@@ -6,6 +6,7 @@ from persistencia.crear_bd import crear_tablas
 from persistencia.semilla import sembrar
 from presentacion.menu_empleados import menu_empleados
 from presentacion.menu_usuario import solicitar_login
+from servicios.empleados import consultar_mi_ficha
 
 MAX_INTENTOS = 3
 
@@ -20,11 +21,6 @@ def preparar_bd():
         return False
     return True
 
-def consultar_mi_ficha(user):
-    return {
-        "nombre":"",
-        "correo":""
-    }
 
 
 
