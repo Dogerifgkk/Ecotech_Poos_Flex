@@ -1,0 +1,130 @@
+﻿Issue Id,Issue Type,Summary,Description,Priority,Story Points,Labels,Parent,Status,Sprint
+EP-1,Epic,Análisis y requerimientos,"Levantar procesos, RF/RNF con prioridad y criterios de aceptación.",Alta,,epica,,To Do,
+EP-2,Epic,Modelado y diagramas,"3 BPMN, casos de uso integrado, clases UML y modelo físico de BD.",Alta,,epica,,To Do,
+EP-3,Epic,Revisión y corrección de horas,Proceso existente (registro) y nuevo (revisar/corregir).,Alta,,epica,,To Do,
+EP-4,Epic,Cierre de proyecto y resumen,"Proceso nuevo: cierre, bloqueo y resumen de horas aprobadas.",Alta,,epica,,To Do,
+EP-5,Epic,"Seguridad, persistencia y pruebas","Permisos, bcrypt, SQL parametrizado, SQLite y MySQL, pruebas.",Alta,,epica,,To Do,
+EP-6,Epic,Documentación y entrega,"README, ramas y PR, ficha técnica, uso de IA, defensa.",Alta,,epica,,To Do,
+RF-01,Task,RF-01 Registrar horas en proyecto asignado y activo; nace pendiente,"Criterio de aceptación: Horas en (0,24]; fecha y descripción válidas; estado inicial pendiente",Alta,1,"RF,requerimiento",EP-1,Done,Sprint 1
+RF-02,Task,RF-02 El empleado consulta sus registros con estado y motivo,Criterio de aceptación: Solo ve los suyos,Media,1,"RF,requerimiento",EP-1,Done,Sprint 1
+RF-03,Task,RF-03 El administrador lista registros pendientes,Criterio de aceptación: Solo administrador; solo pendientes,Alta,1,"RF,requerimiento",EP-1,Done,Sprint 1
+RF-04,Task,RF-04 El administrador aprueba un registro pendiente,Criterio de aceptación: Guarda revisor y fecha; no se puede revisar dos veces,Alta,1,"RF,requerimiento",EP-1,Done,Sprint 1
+RF-05,Task,RF-05 El administrador rechaza con motivo obligatorio,Criterio de aceptación: Sin motivo no se rechaza; máximo 255 caracteres,Alta,1,"RF,requerimiento",EP-1,Done,Sprint 1
+RF-06,Task,RF-06 El empleado corrige y reenvía un registro propio rechazado,Criterio de aceptación: Vuelve a pendiente; ajenos y no rechazados se bloquean,Alta,1,"RF,requerimiento",EP-1,Done,Sprint 1
+RF-07,Task,RF-07 Un registro aprobado no se puede modificar,"Criterio de aceptación: Corregir, aprobar o rechazar fallan sin cambios",Alta,1,"RF,requerimiento",EP-1,Done,Sprint 1
+RF-08,Task,RF-08 El administrador cierra un proyecto sin pendientes,Criterio de aceptación: Con pendientes se rechaza informando cuántos,Alta,1,"RF,requerimiento",EP-1,Done,Sprint 1
+RF-09,Task,"RF-09 Un proyecto cerrado bloquea altas, correcciones, revisiones, cambios de equipo y borrado",Criterio de aceptación: 5 bloqueos verificados,Alta,1,"RF,requerimiento",EP-1,Done,Sprint 1
+RF-10,Task,RF-10 Resumen de horas aprobadas por empleado y total,Criterio de aceptación: Solo aprobadas; solo administrador,Alta,1,"RF,requerimiento",EP-1,Done,Sprint 1
+RF-11,Task,RF-11 Consultas disponibles tras el cierre,Criterio de aceptación: Resumen y listados siguen funcionando,Media,1,"RF,requerimiento",EP-1,Done,Sprint 1
+RF-12,Task,"RF-12 Persistir estados, motivo, revisor y fecha en SQLite y MySQL",Criterio de aceptación: Datos intactos tras reiniciar,Alta,1,"RF,requerimiento",EP-1,Done,Sprint 1
+RNF-01,Task,RNF-01 Contraseñas con hash bcrypt; nunca en texto plano,Criterio de aceptación: La BD guarda hash; repr no lo muestra,Alta,1,"RNF,requerimiento",EP-1,Done,Sprint 1
+RNF-02,Task,RNF-02 Todo SQL parametrizado,Criterio de aceptación: Sin concatenación en DAOs,Alta,1,"RNF,requerimiento",EP-1,Done,Sprint 1
+RNF-03,Task,"RNF-03 Permisos validados en servicios, no solo en menú",Criterio de aceptación: Pruebas de acceso por rol,Alta,1,"RNF,requerimiento",EP-1,Done,Sprint 1
+RNF-04,Task,RNF-04 Secretos fuera del repositorio,Criterio de aceptación: .env ignorado; .env.example incluido,Alta,1,"RNF,requerimiento",EP-1,Done,Sprint 1
+RNF-05,Task,RNF-05 Mensajes de error sin detalles internos,Criterio de aceptación: Detalle solo en ecotech.log,Media,1,"RNF,requerimiento",EP-1,Done,Sprint 1
+RNF-06,Task,"RNF-06 Arquitectura en capas (dominio, persistencia, servicios, presentación)",Criterio de aceptación: Dominio sin SQL ni input(),Media,1,"RNF,requerimiento",EP-1,Done,Sprint 1
+RNF-07,Task,RNF-07 Portabilidad SQLite/MySQL y seguridad ante concurrencia,Criterio de aceptación: Marcador ?/%s; UPDATE condicional por estado,Alta,1,"RNF,requerimiento",EP-1,Done,Sprint 1
+HU-01,Story,HU-01 Registrar horas en un proyecto asignado,"Como empleado quiero registrar horas trabajadas para que queden pendientes de revisión.
+Escenario 1 (éxito): Dado un empleado asignado a un proyecto activo, Cuando registra fecha, 8 horas y descripción, Entonces el registro se guarda con estado 'pendiente'.
+Escenario 2 (horas inválidas): Dado un empleado asignado, Cuando ingresa 0, 25 o texto como horas, Entonces el sistema rechaza con mensaje y no guarda nada.
+Escenario 3 (no asignado): Dado un proyecto al que no pertenece, Cuando intenta registrar, Entonces se rechaza.
+Escenario 4 (proyecto cerrado): Dado un proyecto cerrado, Cuando intenta registrar, Entonces se rechaza.",Alta,3,clase1,EP-3,Done,Sprint 1
+HU-01-T1,Subtask,"Validar horas (0<h<=24), fecha y descripción en RegistroTiempo",,Alta,,clase1,HU-01,Done,Sprint 1
+HU-01-T2,Subtask,Servicio registrar_horas con comprobación de asignación y proyecto activo,,Alta,,clase1,HU-01,Done,Sprint 1
+HU-01-T3,Subtask,Menú de empleado: registrar horas,,Alta,,clase1,HU-01,Done,Sprint 1
+HU-01-T4,Subtask,"Pruebas: éxito, horas inválidas, no asignado, proyecto cerrado",,Alta,,clase1,HU-01,Done,Sprint 1
+HU-02,Story,HU-02 Consultar mis horas con estado y motivo,"Como empleado quiero ver mis registros con su estado para saber si fueron aprobados o rechazados.
+Escenario 1: Dado un empleado con registros, Cuando consulta, Entonces ve fecha, horas, estado y motivo de rechazo si existe.
+Escenario 2 (propiedad): Dado otro empleado, Cuando consulta, Entonces solo ve los suyos.",Media,2,clase2,EP-3,Done,Sprint 1
+HU-02-T1,Subtask,Consulta por empleado en RegistroTiempoDAO,,Media,,clase2,HU-02,Done,Sprint 1
+HU-02-T2,Subtask,Opción de menú con estado y motivo,,Media,,clase2,HU-02,Done,Sprint 1
+HU-02-T3,Subtask,Prueba de visibilidad por propietario,,Media,,clase2,HU-02,Done,Sprint 1
+HU-03,Story,HU-03 Listar registros pendientes (administrador),"Como administrador quiero ver los registros pendientes para revisarlos.
+Escenario 1: Dado registros pendientes, Cuando el admin lista, Entonces ve solo los pendientes con empleado, proyecto y horas.
+Escenario 2 (permiso): Dado un empleado, Cuando intenta listar, Entonces recibe 'Acción solo para administrador' sin leer la BD.",Alta,2,clase2,EP-3,Done,Sprint 1
+HU-03-T1,Subtask,DAO listar_pendientes,,Alta,,clase2,HU-03,Done,Sprint 1
+HU-03-T2,Subtask,Servicio con exigir_admin,,Alta,,clase2,HU-03,Done,Sprint 1
+HU-03-T3,Subtask,Opción de menú admin,,Alta,,clase2,HU-03,Done,Sprint 1
+HU-03-T4,Subtask,Prueba de permiso,,Alta,,clase2,HU-03,Done,Sprint 1
+HU-04,Story,HU-04 Aprobar un registro pendiente,"Como administrador quiero aprobar un registro para que cuente en el resumen.
+Escenario 1: Dado un registro pendiente, Cuando el admin aprueba, Entonces pasa a 'aprobado' y se guarda revisor y fecha.
+Escenario 2 (ya revisado): Dado un registro aprobado o rechazado, Cuando se intenta aprobar, Entonces se rechaza sin cambios.
+Escenario 3 (concurrencia): Dados dos aprobaciones simultáneas, Entonces solo una se aplica (UPDATE condicional).",Alta,3,clase2,EP-3,Done,Sprint 1
+HU-04-T1,Subtask,Método de dominio aprobar,,Alta,,clase2,HU-04,Done,Sprint 1
+HU-04-T2,Subtask,UPDATE condicional por estado en DAO,,Alta,,clase2,HU-04,Done,Sprint 1
+HU-04-T3,Subtask,Servicio aprobar_registro,,Alta,,clase2,HU-04,Done,Sprint 1
+HU-04-T4,Subtask,Pruebas de transición y de doble aprobación,,Alta,,clase2,HU-04,Done,Sprint 1
+HU-05,Story,HU-05 Rechazar un registro con motivo obligatorio,"Como administrador quiero rechazar un registro indicando el motivo para que el empleado lo corrija.
+Escenario 1: Dado un registro pendiente, Cuando el admin rechaza con motivo 'Horas sin respaldo', Entonces estado 'rechazado' y se guarda motivo, revisor y fecha.
+Escenario 2 (sin motivo): Dado un rechazo sin motivo o solo espacios, Entonces se rechaza la operación y el registro sigue pendiente.
+Escenario 3: Dado un motivo de más de 255 caracteres, Entonces se rechaza.",Alta,3,clase2,EP-3,Done,Sprint 1
+HU-05-T1,Subtask,validar_motivo en dominio,,Alta,,clase2,HU-05,Done,Sprint 1
+HU-05-T2,Subtask,Método rechazar,,Alta,,clase2,HU-05,Done,Sprint 1
+HU-05-T3,Subtask,Servicio rechazar_registro,,Alta,,clase2,HU-05,Done,Sprint 1
+HU-05-T4,Subtask,Pruebas con y sin motivo,,Alta,,clase2,HU-05,Done,Sprint 1
+HU-06,Story,HU-06 Corregir y reenviar un registro rechazado,"Como empleado quiero corregir un registro rechazado para volver a enviarlo.
+Escenario 1: Dado un registro propio rechazado, Cuando corrige horas y descripción, Entonces vuelve a 'pendiente' y se limpia el motivo.
+Escenario 2 (ajeno): Dado un registro de otro empleado, Cuando intenta corregirlo, Entonces 'No existe un registro tuyo con ese ID'.
+Escenario 3 (estado): Dado un registro pendiente o aprobado, Cuando intenta corregirlo, Entonces 'Solo se corrigen registros rechazados'.",Alta,3,clase2,EP-3,Done,Sprint 1
+HU-06-T1,Subtask,Método corregir,,Alta,,clase2,HU-06,Done,Sprint 1
+HU-06-T2,Subtask,Servicio corregir_rechazado con propiedad,,Alta,,clase2,HU-06,Done,Sprint 1
+HU-06-T3,Subtask,Opción de menú empleado,,Alta,,clase2,HU-06,Done,Sprint 1
+HU-06-T4,Subtask,Pruebas de los 3 escenarios,,Alta,,clase2,HU-06,Done,Sprint 1
+HU-07,Story,HU-07 Proteger los registros aprobados,"Como administrador quiero que un registro aprobado no se pueda alterar para conservar la decisión.
+Escenario 1: Dado un registro aprobado, Cuando se intenta corregir, rechazar o aprobar de nuevo, Entonces se rechaza y los datos no cambian.",Alta,2,clase2,EP-3,Done,Sprint 1
+HU-07-T1,Subtask,Reglas de transición en dominio,,Alta,,clase2,HU-07,Done,Sprint 1
+HU-07-T2,Subtask,Prueba de inmutabilidad en BD,,Alta,,clase2,HU-07,Done,Sprint 1
+HU-08,Story,HU-08 Cerrar un proyecto sin registros pendientes,"Como administrador quiero cerrar un proyecto para dar por terminado su trabajo.
+Escenario 1: Dado un proyecto activo sin pendientes, Cuando el admin cierra, Entonces estado 'cerrado'.
+Escenario 2 (pendientes): Dado un proyecto con pendientes, Cuando intenta cerrar, Entonces se rechaza con la cantidad de pendientes y sigue activo.
+Escenario 3 (rechazados): Dado un proyecto con solo rechazados y aprobados, Entonces el cierre procede.
+Escenario 4 (permiso): Dado un empleado, Cuando intenta cerrar, Entonces permiso denegado.",Alta,5,clase3,EP-4,Done,Sprint 1
+HU-08-T1,Subtask,ProyectoDAO.cerrar con NOT EXISTS de pendientes,,Alta,,clase3,HU-08,Done,Sprint 1
+HU-08-T2,Subtask,Servicio cerrar_proyecto con exigir_admin,,Alta,,clase3,HU-08,Done,Sprint 1
+HU-08-T3,Subtask,Opción 7 del menú de proyectos,,Alta,,clase3,HU-08,Done,Sprint 1
+HU-08-T4,Subtask,Pruebas de los 4 escenarios,,Alta,,clase3,HU-08,Done,Sprint 1
+HU-09,Story,HU-09 Bloquear cambios después del cierre,"Como administrador quiero que un proyecto cerrado quede protegido.
+Escenario 1: Dado un proyecto cerrado, Cuando se intenta registrar horas, corregir, aprobar, rechazar, asignar o quitar empleados o eliminar el proyecto, Entonces cada acción se rechaza con 'El proyecto está cerrado'.",Alta,5,clase3,EP-4,Done,Sprint 1
+HU-09-T1,Subtask,Bloqueo en servicios de tiempo,,Alta,,clase3,HU-09,Done,Sprint 1
+HU-09-T2,Subtask,Bloqueo en eliminar/asignar/quitar empleado,,Alta,,clase3,HU-09,Done,Sprint 1
+HU-09-T3,Subtask,Pruebas de 5 bloqueos y de protección heredada,,Alta,,clase3,HU-09,Done,Sprint 1
+HU-10,Story,HU-10 Resumen de horas aprobadas por empleado,"Como administrador quiero un resumen de horas aprobadas para evaluar el proyecto.
+Escenario 1: Dado un proyecto con registros de distintos estados, Cuando pide el resumen, Entonces suma solo las aprobadas por empleado y el total.
+Escenario 2: Dado un empleado sin aprobadas, Entonces aparece con 0.
+Escenario 3 (permiso): Dado un empleado, Entonces permiso denegado.",Alta,3,clase3,EP-4,Done,Sprint 1
+HU-10-T1,Subtask,Consulta resumen_aprobado_por_empleado,,Alta,,clase3,HU-10,Done,Sprint 1
+HU-10-T2,Subtask,Servicio resumen_proyecto,,Alta,,clase3,HU-10,Done,Sprint 1
+HU-10-T3,Subtask,Opción de menú admin,,Alta,,clase3,HU-10,Done,Sprint 1
+HU-10-T4,Subtask,"Pruebas con pendientes, rechazadas y aprobadas",,Alta,,clase3,HU-10,Done,Sprint 1
+HU-11,Story,HU-11 Consultas disponibles tras el cierre,"Como administrador quiero seguir consultando horas y resumen de un proyecto cerrado.
+Escenario 1: Dado un proyecto cerrado, Cuando consulta resumen o listado, Entonces los datos siguen disponibles.",Media,1,clase3,EP-4,Done,Sprint 1
+HU-11-T1,Subtask,Prueba de lectura tras el cierre,,Media,,clase3,HU-11,Done,Sprint 1
+HU-12,Story,HU-12 Permisos por rol en la capa de servicios,"Como responsable del sistema quiero que los permisos se validen en servicios y no solo en el menú.
+Escenario 1: Dado un empleado que escribe a mano una opción de admin, Entonces permiso denegado y la BD no cambia.
+Escenario 2: Dado un usuario sin sesión, Entonces se exige iniciar sesión.",Alta,3,clase3,EP-5,Done,Sprint 1
+HU-12-T1,Subtask,exigir_sesion / exigir_admin en cada servicio nuevo,,Alta,,clase3,HU-12,Done,Sprint 1
+HU-12-T2,Subtask,Pruebas de acceso por rol,,Alta,,clase3,HU-12,Done,Sprint 1
+HU-13,Story,HU-13 Persistencia en SQLite y en MySQL/MariaDB,"Como equipo queremos que los estados se guarden igual en ambos motores.
+Escenario 1: Dado DB_ENGINE=sqlite o mysql en .env, Cuando se ejecutan los casos mínimos, Entonces los resultados coinciden.
+Escenario 2 (reinicio): Dado un cierre y registros guardados, Cuando se reinicia el programa y se consulta, Entonces los estados persisten.",Alta,5,clase3,EP-5,In Progress,Sprint 1
+HU-13-T1,Subtask,Scripts SQL de ambos motores (crear_bd + migración),,Alta,,clase3,HU-13,Done,Sprint 1
+HU-13-T2,Subtask,prueba_u4_motores.py (SQLite hecho),,Alta,,clase3,HU-13,Done,Sprint 1
+HU-13-T3,Subtask,Ejecutar prueba_u4_motores.py en MySQL/MariaDB y adjuntar evidencia,,Alta,,clase3,HU-13,To Do,Sprint 1
+HU-13-T4,Subtask,Ejecutar --reinicio en ambos motores,,Alta,,clase3,HU-13,To Do,Sprint 1
+HU-14,Story,HU-14 Migración de una BD existente,"Como equipo queremos actualizar una BD anterior sin perder datos.
+Escenario 1: Dada una BD con registros previos, Cuando se ejecuta crear_bd, Entonces se agregan las columnas nuevas y los registros antiguos quedan 'pendiente' y los proyectos 'activo'.",Media,2,clase2,EP-5,Done,Sprint 1
+HU-14-T1,Subtask,_agregar_columnas_faltantes,,Media,,clase2,HU-14,Done,Sprint 1
+HU-14-T2,Subtask,Prueba de migración con BD antigua,,Media,,clase2,HU-14,Done,Sprint 1
+DOC-01,Task,"Definir 3 procesos (1 existente, 2 nuevos)",,Alta,2,clase1,EP-1,To Do,Sprint 1
+DOC-02,Task,Redactar RF/RNF con prioridad y criterios,,Alta,3,clase1,EP-1,To Do,Sprint 1
+DOC-03,Task,BPMN 1: Registrar horas,,Alta,2,clase1,EP-2,To Do,Sprint 1
+DOC-04,Task,BPMN 2: Revisar y corregir horas,,Alta,2,clase2,EP-2,To Do,Sprint 1
+DOC-05,Task,BPMN 3: Cerrar proyecto y resumen,,Alta,2,clase3,EP-2,To Do,Sprint 1
+DOC-06,Task,Diagrama de casos de uso integrado,,Alta,2,clase2,EP-2,To Do,Sprint 1
+DOC-07,Task,Diagrama de clases UML,,Alta,3,clase2,EP-2,To Do,Sprint 1
+DOC-08,Task,Modelo físico de BD y scripts SQLite/MySQL,,Alta,3,clase2,EP-2,To Do,Sprint 1
+DOC-09,Task,"README actualizado (instalación, .env, ejecución, pruebas)",,Media,1,clase3,EP-6,To Do,Sprint 1
+DOC-10,Task,"Ramas feature/*, PR con revisión y merge (sin push directo a main)",,Alta,2,clase3,EP-6,To Do,Sprint 1
+DOC-11,Task,"Ficha técnica (portada, diagramas, pruebas)",,Alta,3,clase3,EP-6,To Do,Sprint 1
+DOC-12,Task,Revisión crítica de una sugerencia de IA (Docs/uso_ia.md),,Media,1,clase3,EP-6,To Do,Sprint 1
+DOC-13,Task,Preparar defensa individual,,Alta,2,clase3,EP-6,To Do,Sprint 1

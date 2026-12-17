@@ -26,6 +26,9 @@ def consultar_proyecto(usuario, id_proyecto):
 def eliminar_proyecto(usuario, id_proyecto):
     """Lanza ErrorIntegridad si el proyecto aún tiene empleados asignados."""
     exigir_admin(usuario)
+    proyecto = ProyectoDAO.buscar_por_id(id_proyecto)
+    if proyecto is not None and proyecto.esta_cerrado:
+        raise ValueError("El proyecto está cerrado: conserva sus datos y no se elimina.")
     return ProyectoDAO.eliminar(id_proyecto)
 
 
@@ -60,6 +63,8 @@ def asignar_empleado(usuario, id_empleado, id_proyecto):
     """True si se asignó; False si ya estaba asignado (no se duplica)."""
     exigir_admin(usuario)
     empleado, proyecto = _cargar(id_empleado, id_proyecto)
+    if proyecto.esta_cerrado:
+        raise ValueError("El proyecto está cerrado: no admite cambios en su equipo.")
     if any(e.id == empleado.id for e in proyecto.empleados):
         return False
     proyecto.agregar_empleado(empleado)            # el dominio relaciona los objetos
@@ -71,6 +76,8 @@ def quitar_empleado(usuario, id_empleado, id_proyecto):
     """True si se quitó; False si no estaba asignado."""
     exigir_admin(usuario)
     empleado, proyecto = _cargar(id_empleado, id_proyecto)
+    if proyecto.esta_cerrado:
+        raise ValueError("El proyecto está cerrado: no admite cambios en su equipo.")
     asignado = next((e for e in proyecto.empleados if e.id == empleado.id), None)
     if asignado is None:
         return False

@@ -63,7 +63,7 @@ No hay que hacerlo a mano: `main.py` ejecuta `crear_tablas()` y `sembrar()` al i
 Para hacerlo por separado (desde `src`):
 
 ```bash
-py persistencia/crear_bd.py          # solo tablas
+py -m persistencia.crear_bd          # solo tablas (ejecutar desde src)
 ```
 
 La semilla inserta únicamente lo que falta, así que se puede ejecutar muchas veces sin duplicar datos.
@@ -133,3 +133,37 @@ git add .
 git commit -m "mensaje"
 git push
 ```
+
+## Reglas de la Unidad 4
+
+- Cada registro de horas nace **pendiente**. Solo el administrador lo aprueba o rechaza, y el rechazo exige motivo.
+- El empleado corrige sus registros **rechazados** de proyectos activos; al reenviarlos vuelven a **pendiente**.
+- Un registro **aprobado** no se modifica.
+- Solo el administrador **cierra** un proyecto, y solo si no tiene pendientes. Un proyecto cerrado bloquea altas y cambios de registros; las consultas siguen disponibles.
+- El resumen suma solo las horas **aprobadas**, por empleado y en total.
+
+Pruebas de estas reglas (SQLite temporal):
+
+```bash
+cd src
+py -m unittest test_unidad4 -v
+```
+
+Recorrido en MySQL: configura `DB_ENGINE=mysql` en `.env` y ejecuta `py prueba_mysql.py`.
+
+## Pruebas
+
+Desde `src`:
+
+```bash
+py -m unittest test_ecotech test_unidad4 test_paso1 test_paso2_3
+py prueba_u4_motores.py              # casos mínimos de la Unidad 4 con el motor de .env; escribe Docs/evidencia_<motor>.md
+py prueba_u4_motores.py --reinicio ID  # tras reiniciar: confirma que los estados persisten (ID = proyecto que imprime la prueba anterior)
+```
+
+Para repetir con MySQL/MariaDB, cambia `DB_ENGINE=mysql` en `.env` y ejecuta lo mismo.
+
+## Seguridad
+
+- `.env`, `*.db` y `*.log` no se versionan; se entrega `.env.example`.
+- Contraseñas con bcrypt; SQL siempre parametrizado; permisos en servicios.

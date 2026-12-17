@@ -140,6 +140,48 @@ class TestCierre(Base):
             srv_proyectos.cerrar_proyecto(self.admin, id_proyecto)
 
 
+class TestProteccionHeredada(Base):
+    def cerrado(self):
+        id_proyecto = self.proyecto_nuevo()
+        srv_proyectos.cerrar_proyecto(self.admin, id_proyecto)
+        return id_proyecto
+
+    def test_cerrado_no_cambia_su_equipo(self):
+        id_proyecto = self.cerrado()
+        with self.assertRaises(ValueError):
+            srv_proyectos.quitar_empleado(self.admin, self.ana.empleado_id, id_proyecto)
+        with self.assertRaisesRegex(ValueError, "cerrado"):
+            srv_proyectos.asignar_empleado(self.admin, 4, id_proyecto)
+        self.assertEqual(len(ProyectoDAO.buscar_con_empleados(id_proyecto).empleados), 2)
+
+    def test_cerrado_no_se_elimina(self):
+        id_proyecto = self.cerrado()
+        with self.assertRaises(ValueError):
+            srv_proyectos.eliminar_proyecto(self.admin, id_proyecto)
+        self.assertIsNotNone(ProyectoDAO.buscar_por_id(id_proyecto))
+
+    def test_revision_de_registro_en_proyecto_cerrado_se_rechaza(self):
+        id_proyecto = self.proyecto_nuevo()
+        registro = self.registrar(self.ana, id_proyecto)
+        srv.aprobar_registro(self.admin, registro.id)
+        otro = self.registrar(self.luis, id_proyecto)
+        srv.aprobar_registro(self.admin, otro.id)
+        srv_proyectos.cerrar_proyecto(self.admin, id_proyecto)
+        with self.assertRaises(ValueError):
+            srv.rechazar_registro(self.admin, registro.id, "tarde")
+        self.assertEqual(self.estado_en_bd(registro.id), "aprobado")
+
+    def test_empleado_no_modifica_aprobado_ni_ajeno_en_la_bd(self):
+        id_proyecto = self.proyecto_nuevo()
+        propio = self.registrar(self.ana, id_proyecto, horas=2)
+        srv.aprobar_registro(self.admin, propio.id)
+        antes = RegistroTiempoDAO.buscar_por_id(propio.id)
+        with self.assertRaises(ValueError):
+            srv.corregir_rechazado(self.ana, propio.id, FECHA, 9, "intento")
+        despues = RegistroTiempoDAO.buscar_por_id(propio.id)
+        self.assertEqual((antes.horas, antes.estado), (despues.horas, despues.estado))
+
+
 class TestResumen(Base):
     def test_resumen_suma_solo_aprobadas(self):
         id_proyecto = self.proyecto_nuevo()

@@ -2,9 +2,40 @@
 
 **Cómo se probó.** Las pruebas automáticas (`py -m unittest test_ecotech -v`, 30 casos) se ejecutaron
 con SQLite temporal y la API simulada. Además se hizo un recorrido manual de `main.py` con entrada
-por consola. La API real y MySQL **no** se probaron (ver "Pendientes").
+por consola. La API real no se probó desde el entorno de desarrollo; MySQL/MariaDB se probó en el equipo del estudiante (sección 2).
 
-Resultado de la última ejecución automática: **30 pruebas, todas OK**.
+Resultado de la última ejecución automática (SQLite temporal): **90 pruebas OK** (`test_ecotech` 30, `test_unidad4` 20, `test_paso1` 16, `test_paso2_3` 24).
+
+
+## 1. Unidad 4 · casos mínimos ejecutados con `prueba_u4_motores.py` en SQLite 3.53.1
+
+Salida real generada por el script (`Docs/evidencia_sqlite.md`); el reinicio se comprobó con `--reinicio` (`Docs/evidencia_sqlite_reinicio.md`).
+
+| Caso | Esperado | Observado | Resultado |
+|---|---|---|---|
+| Registro inicial pendiente | Los dos registros nacen pendientes | pendiente / pendiente | OK |
+| Acceso y propietario | Empleado no aprueba ni modifica registros ajenos; BD sin cambios | aprobar: Acción solo para administrador. / corregir ajeno: No existe un registro tuyo con ese ID. | OK |
+| Rechazo exige motivo | Sin motivo se rechaza la operación | El motivo del rechazo es obligatorio. | OK |
+| Rechazo visible con motivo | El dueño ve estado y motivo | rechazado / Horas sin respaldo | OK |
+| Proyecto con pendientes | El cierre se rechaza y el proyecto sigue activo | No se puede cerrar: quedan 1 registro(s) pendiente(s). | OK |
+| Cierre solo administrador | Empleado no puede cerrar | Acción solo para administrador. | OK |
+| Corrección y reenvío | El rechazado corregido vuelve a pendiente | pendiente, 3 h | OK |
+| Registro aprobado | Se rechaza la modificación y se conserva el registro | Solo se corrigen registros rechazados. | OK |
+| Resumen solo aprobadas | Suma solo aprobadas (Ana 2 h); rechazadas no suman | [('Ana Lopez', 2.0), ('Luis Perez', 0.0)] total 2 | OK |
+| Cierre válido | Sin pendientes el admin cierra (con rechazados) | estado cerrado | OK |
+| Después del cierre | Se bloquean altas, correcciones, revisiones, cambios de equipo y borrado | 5/5 bloqueos | OK |
+| Consultas tras el cierre | Resumen y horas siguen disponibles | [('Ana Lopez', 2.0), ('Luis Perez', 0.0)] | OK |
+| Resumen solo administrador | Empleado recibe permiso denegado | Acción solo para administrador. | OK |
+
+## 2. MySQL / MariaDB 10.11.19 (XAMPP, phpMyAdmin)
+
+| Caso | Resultado | Fuente |
+|---|---|---|
+| `prueba_mysql.py` completo (estados, rechazo con motivo, cierre, bloqueos, resumen) | Todo OK | Reportado por el estudiante al ejecutarlo en su equipo |
+| `prueba_u4_motores.py` con `DB_ENGINE=mysql` | **COMPLETAR al ejecutar** | Pegar aquí o adjuntar `Docs/evidencia_mysql.md` |
+| `prueba_u4_motores.py --reinicio ID` con MySQL | **COMPLETAR al ejecutar** | Adjuntar `Docs/evidencia_mysql_reinicio.md` |
+
+## 3. Pruebas anteriores (Unidades 2 y 3)
 
 | # | Caso | Resultado esperado | Resultado observado |
 |---|---|---|---|

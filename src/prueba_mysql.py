@@ -1,4 +1,6 @@
-
+# prueba_mysql.py: comprueba que TODO el recorrido funciona con MySQL.
+# Antes: configura tu .env con DB_ENGINE=mysql y crea la base de datos vacía.
+# Ejecutar desde src:   py prueba_mysql.py
 import sys
 from datetime import date, datetime
 

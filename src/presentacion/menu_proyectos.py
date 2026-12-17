@@ -57,6 +57,9 @@ def eliminar_proyecto(usuario):
         return
     try:
         filas = servicio.eliminar_proyecto(usuario, proyecto.id)
+    except ValueError as error:
+        print(f"No se eliminó: {error}")
+        return
     except ErrorIntegridad:
         print("No se puede eliminar: el proyecto tiene empleados asignados "
               "(o registros de tiempo). Quita primero esas relaciones.")

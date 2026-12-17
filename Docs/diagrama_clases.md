@@ -1,49 +1,76 @@
-# Diagrama de clases · EcoTech (coincide con el código entregado)
+# Diagrama de clases · EcoTech (Unidad 4)
 
-Este diagrama refleja lo **realmente implementado**. `Proyecto` y `Gerente` del diseño inicial
-no se implementaron (no se pedían en las clases 1–7); `Departamento.gerente` queda como atributo
-reservado (`None`).
+Refleja lo implementado en `src/`. La versión editable y con conectores está en
+`Docs/diagramas/5_clases_uml.drawio` (imagen: `5_clases_uml.png`).
 
 ```mermaid
 classDiagram
-    class Empleado {
-        +int id
-        -str _nombre
-        -str _correo
-        +str direccion
-        +str telefono
-        +date fecha_inicio_contrato
-        -float _salario
-        -Departamento _departamento
-        +validar_nombre(nombre)$
-        +validar_correo(correo)$
-        +obtener_datos() dict
-    }
-    class Departamento {
-        +int id
-        -str _nombre
-        +str descripcion
-        -list _empleados
-        +gerente
-        +agregar_empleado(empleado)
-        +empleados list
-    }
     class Usuario {
-        +int id
-        +int empleado_id
-        +str nombre_usuario
-        +str password_hash
-        +str rol
+        -int id
+        -int empleado_id
+        -str nombre_usuario
+        -str password_hash
+        -str rol
         +normalizar_usuario(nombre)$
         +validar_clave(clave)$
     }
+    class Empleado {
+        -int id
+        -str _nombre
+        -str _correo
+        -str _direccion
+        -str _telefono
+        -date _fecha_inicio_contrato
+        -float _salario
+        -Departamento _departamento
+        +registrar_horas(fecha, horas, descripcion, proyecto)
+        +obtener_datos() dict
+        +proyectos list
+        +registros list
+    }
+    class Departamento {
+        -int id
+        -str _nombre
+        -str descripcion
+        -gerente
+        -list _empleados
+        +agregar_empleado(empleado)
+        +quitar_empleado(empleado)
+        +obtener_datos() dict
+    }
+    class Proyecto {
+        -int id
+        -str _nombre
+        -str _descripcion
+        -date _fecha_inicio
+        -str _estado  "activo | cerrado"
+        -list _empleados
+        +esta_cerrado bool
+        +agregar_empleado(empleado)
+        +quitar_empleado(empleado)
+        +obtener_datos() dict
+    }
+    class RegistroTiempo {
+        -int id
+        -int id_empleado
+        -date _fecha
+        -float _horas
+        -str _descripcion
+        -Proyecto _proyecto
+        -str _estado  "pendiente | aprobado | rechazado"
+        +str motivo_rechazo
+        +int revisado_por
+        +date fecha_revision
+        +aprobar(revisor_id, fecha)
+        +rechazar(motivo, revisor_id, fecha)
+        +corregir(fecha, horas, descripcion)
+        +validar_horas(horas)$
+        +validar_motivo(motivo)$
+    }
     class Indicador {
-        +str codigo
-        +str fecha
-        +float valor
-        +validar_codigo(c)$
-        +validar_fecha(f)$
-        +validar_valor(v)$
+        -str codigo
+        -str fecha
+        -float valor
     }
     class ReporteEmpleados {
         +list empleados
@@ -53,27 +80,21 @@ classDiagram
         +Departamento departamento
         +generar() str
     }
-    class EmpleadoDAO
-    class DepartamentoDAO
-    class UsuarioDAO
-    class IndicadorDAO
 
-    Departamento "0..1" o-- "0..*" Empleado : agrupa
-    Usuario "0..1" --> "1" Empleado : empleado_id
+    Usuario "0..1" -- "1" Empleado : empleado_id
+    Empleado "0..*" -- "0..1" Departamento : pertenece
+    Empleado "0..*" -- "0..*" Proyecto : asignado
+    Empleado "1" -- "0..*" RegistroTiempo : registra
+    Proyecto "1" -- "0..*" RegistroTiempo : contiene
     ReporteEmpleados <|-- ReportePorDepartamento
-    ReporteEmpleados ..> Empleado : lista
-    ReportePorDepartamento --> Departamento
-    EmpleadoDAO ..> Empleado : reconstruye
-    DepartamentoDAO ..> Departamento : reconstruye
-    UsuarioDAO ..> Usuario : reconstruye
-    IndicadorDAO ..> Indicador : reconstruye
 ```
 
-## Cómo se tradujo el modelo a Python
+## Cambios de la Unidad 4
 
-| Relación del modelo | Cómo se implementó |
-|---|---|
-| Departamento agrupa Empleados (1 a muchos) | `Departamento._empleados` (lista privada) y `Empleado.departamento` (propiedad validada); en la BD, `empleado.departamento_id` (clave foránea). |
-| Usuario pertenece a un Empleado (1 a 1) | `Usuario.empleado_id`; en la BD, `usuario.empleado_id UNIQUE` con clave foránea. `Usuario` no hereda de `Empleado`. |
-| ReportePorDepartamento es un ReporteEmpleados | Herencia: `class ReportePorDepartamento(ReporteEmpleados)`; ambos responden a `generar()` (polimorfismo). |
-| Indicador (UF/dólar) | Objeto de dominio con clave compuesta `(codigo, fecha)` en la tabla `indicador`. |
+| Clase | Cambio | Regla del negocio que sostiene |
+|---|---|---|
+| `RegistroTiempo` | `estado`, `motivo_rechazo`, `revisado_por`, `fecha_revision`; métodos `aprobar`, `rechazar`, `corregir` | Registro nuevo pendiente; rechazo con motivo; corrección vuelve a pendiente; se conserva la decisión, el responsable y la fecha |
+| `Proyecto` | `estado` (activo/cerrado) y `esta_cerrado` | Cierre bloquea altas, correcciones, revisiones, cambios de equipo y borrado |
+
+Las transiciones de estado viven en el dominio (`RegistroTiempo`) y el servicio las confirma en la BD con un
+`UPDATE ... WHERE estado = <estado previo>`, de modo que dos operaciones simultáneas no pisan la decisión.
