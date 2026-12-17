@@ -5,12 +5,14 @@ from empleado import Empleado
 
 
 def reconstruir_proyecto(filas):
-    """filas: (proy_id, proy_nombre, proy_desc, proy_fecha, emp_id, emp_nombre, emp_correo)."""
+    """filas: (proy_id, proy_nombre, proy_desc, proy_fecha, proy_estado,
+               emp_id, emp_nombre, emp_correo)."""
     if not filas:
         return None
     primera = filas[0]
-    proyecto = Proyecto(primera[1], primera[2] or "", primera[3], id=primera[0])
-    for _, _, _, _, id_emp, nombre, correo in filas:
+    proyecto = Proyecto(primera[1], primera[2] or "", primera[3], id=primera[0],
+                        estado=primera[4])
+    for _, _, _, _, _, id_emp, nombre, correo in filas:
         if id_emp is not None:
             proyecto.agregar_empleado(Empleado(nombre, correo, id=id_emp))
     return proyecto
@@ -22,9 +24,10 @@ class ProyectoDAO:
         m = marcador()
         with transaccion() as cursor:
             cursor.execute(
-                f"INSERT INTO proyecto (nombre, descripcion, fecha_inicio) "
-                f"VALUES ({m}, {m}, {m})",
-                (proyecto.nombre, proyecto.descripcion, proyecto.fecha_inicio.isoformat()),
+                f"INSERT INTO proyecto (nombre, descripcion, fecha_inicio, estado) "
+                f"VALUES ({m}, {m}, {m}, {m})",
+                (proyecto.nombre, proyecto.descripcion, proyecto.fecha_inicio.isoformat(),
+                 proyecto.estado),
             )
             proyecto.id = cursor.lastrowid
         return proyecto
@@ -33,26 +36,27 @@ class ProyectoDAO:
     def listar():
         with transaccion() as cursor:
             cursor.execute(
-                "SELECT id, nombre, descripcion, fecha_inicio FROM proyecto ORDER BY id")
+                "SELECT id, nombre, descripcion, fecha_inicio, estado FROM proyecto ORDER BY id")
             filas = cursor.fetchall()
-        return [Proyecto(n, d or "", f, id=i) for i, n, d, f in filas]
+        return [Proyecto(n, d or "", f, id=i, estado=e) for i, n, d, f, e in filas]
 
     @staticmethod
     def buscar_por_id(id_proyecto):
         m = marcador()
         with transaccion() as cursor:
             cursor.execute(
-                "SELECT id, nombre, descripcion, fecha_inicio FROM proyecto "
+                "SELECT id, nombre, descripcion, fecha_inicio, estado FROM proyecto "
                 f"WHERE id = {m}", (id_proyecto,))
             fila = cursor.fetchone()
-        return None if fila is None else Proyecto(fila[1], fila[2] or "", fila[3], id=fila[0])
+        return None if fila is None else Proyecto(fila[1], fila[2] or "", fila[3],
+                                                  id=fila[0], estado=fila[4])
 
     @staticmethod
     def buscar_con_empleados(id_proyecto):
         m = marcador()
         with transaccion() as cursor:
             cursor.execute(
-                f"""SELECT p.id, p.nombre, p.descripcion, p.fecha_inicio,
+                f"""SELECT p.id, p.nombre, p.descripcion, p.fecha_inicio, p.estado,
                            e.id AS id_e, e.nombre AS nombre_e, e.correo
                     FROM proyecto p
                     LEFT JOIN empleado_proyecto ep ON ep.proyecto_id = p.id
@@ -71,6 +75,20 @@ class ProyectoDAO:
         with transaccion() as cursor:
             cursor.execute(f"DELETE FROM proyecto WHERE id = {m}", (id_proyecto,))
             return cursor.rowcount
+
+    @staticmethod
+    def cerrar(id_proyecto):
+        """Cierra solo si está activo y no le quedan pendientes. True si cerró."""
+        m = marcador()
+        with transaccion() as cursor:
+            cursor.execute(
+                f"""UPDATE proyecto SET estado = {m}
+                    WHERE id = {m} AND estado = {m}
+                      AND NOT EXISTS (SELECT 1 FROM registro_tiempo r
+                                      WHERE r.proyecto_id = proyecto.id AND r.estado = {m})""",
+                (Proyecto.CERRADO, id_proyecto, Proyecto.ACTIVO, "pendiente"),
+            )
+            return cursor.rowcount == 1
 
     @staticmethod
     def asignar(id_empleado, id_proyecto):
@@ -97,7 +115,7 @@ class ProyectoDAO:
         m = marcador()
         with transaccion() as cursor:
             cursor.execute(
-                f"""SELECT p.id, p.nombre, p.descripcion, p.fecha_inicio
+                f"""SELECT p.id, p.nombre, p.descripcion, p.fecha_inicio, p.estado
                     FROM proyecto p
                     JOIN empleado_proyecto ep ON ep.proyecto_id = p.id
                     WHERE ep.empleado_id = {m}
@@ -105,4 +123,4 @@ class ProyectoDAO:
                 (id_empleado,),
             )
             filas = cursor.fetchall()
-        return [Proyecto(n, d or "", f, id=i) for i, n, d, f in filas]
+        return [Proyecto(n, d or "", f, id=i, estado=e) for i, n, d, f, e in filas]

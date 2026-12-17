@@ -1,8 +1,6 @@
-# prueba_mysql.py: comprueba que TODO el recorrido funciona con MySQL.
-# Antes: configura tu .env con DB_ENGINE=mysql y crea la base de datos vacía.
-# Ejecutar desde src:   py prueba_mysql.py
+
 import sys
-from datetime import date
+from datetime import date, datetime
 
 from persistencia.conexion import ErrorIntegridad, obtener_motor, transaccion
 
@@ -76,7 +74,7 @@ comprobar("atributos de Ana se leen bien",
           ana_emp.telefono == "+56 9 1234 5678" and ana_emp.salario == 950000.0
           and ana_emp.fecha_inicio_contrato == date(2023, 5, 15)
           and ana_emp.direccion.endswith("Ñuñoa"))
-sufijo = date.today().strftime("%H%M%S%f")
+sufijo = datetime.now().strftime("%H%M%S%f")
 nuevo = emp.registrar_empleado(admin, "prueba mysql", f"pm{sufijo}@ecotech.cl",
                                direccion="Av. Prueba 1", telefono="+56 9 0000 1111",
                                fecha_inicio_contrato="2025-01-02", salario=123456)
@@ -115,9 +113,14 @@ print("== Registro de tiempo")
 cuenta_nueva = {"rol": "empleado", "empleado_id": nuevo.id}   # sesión del empleado nuevo
 r = tiempo.registrar_horas(cuenta_nueva, p.id, "2026-01-12", 3.5, "Primera sesión")
 comprobar("registrar horas", r.id is not None)
-comprobar("total de horas", tiempo.mis_horas(cuenta_nueva)[1] == 3.5)
-comprobar("horas por proyecto",
-          tiempo.horas_de_proyecto(admin, p.id)[1] == [("Prueba Mysql", 3.5)])
+comprobar("pendiente no suma al total", tiempo.mis_horas(cuenta_nueva)[1] == 0)
+tiempo.aprobar_registro(admin, r.id)
+comprobar("aprobada sí suma al total", tiempo.mis_horas(cuenta_nueva)[1] == 3.5)
+comprobar("resumen por proyecto",
+          tiempo.resumen_proyecto(admin, p.id)[1] == [("Prueba Mysql", 3.5)])
+proy.cerrar_proyecto(admin, p.id)
+comprobar("cerrado no admite registros nuevos",
+          lanza(ValueError, lambda: tiempo.registrar_horas(cuenta_nueva, p.id, "2026-01-13", 1)))
 comprobar("no registra en proyecto ajeno",
           lanza(ValueError, lambda: tiempo.registrar_horas(cuenta_nueva, 1, "2026-01-12", 1)))
 comprobar("empleado con horas no se elimina",

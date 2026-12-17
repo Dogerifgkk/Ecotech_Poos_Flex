@@ -9,12 +9,16 @@ class Proyecto:
     MIN_NOMBRE = 2
     MAX_NOMBRE = 100
     MAX_DESCRIPCION = 255
+    ACTIVO = "activo"
+    CERRADO = "cerrado"
+    ESTADOS = (ACTIVO, CERRADO)
 
-    def __init__(self, nombre, descripcion="", fecha_inicio=None, id=None):
+    def __init__(self, nombre, descripcion="", fecha_inicio=None, id=None, estado=ACTIVO):
         self.id = id
         self.nombre = nombre                          # pasa por el setter (valida)
         self.descripcion = descripcion                # pasa por el setter (valida)
         self.fecha_inicio = fecha_inicio or date.today()
+        self.estado = estado                          # pasa por el setter (valida)
         self._empleados = []                          # lista interna (privada)
 
     # ---------- validadores reutilizables ----------
@@ -65,6 +69,20 @@ class Proyecto:
         self._fecha_inicio = Empleado.validar_fecha(valor)
 
     @property
+    def estado(self):
+        return self._estado
+
+    @estado.setter
+    def estado(self, valor):
+        if valor not in self.ESTADOS:
+            raise ValueError("Estado de proyecto no válido.")
+        self._estado = valor
+
+    @property
+    def esta_cerrado(self):
+        return self._estado == self.CERRADO
+
+    @property
     def empleados(self):
         return list(self._empleados)                  # copia: no se modifica desde afuera
 
@@ -85,5 +103,6 @@ class Proyecto:
             "nombre": self.nombre,
             "descripcion": self.descripcion,
             "fecha_inicio": self.fecha_inicio.isoformat(),
+            "estado": self.estado,
             "total_empleados": len(self._empleados),
         }

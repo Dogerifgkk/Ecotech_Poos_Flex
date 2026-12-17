@@ -27,7 +27,7 @@ def listar_proyectos(usuario):
         print("No hay proyectos registrados.")
         return
     for p in proyectos:
-        print(f"{p.id} | {p.nombre} | inicio: {p.fecha_inicio.isoformat()}")
+        print(f"{p.id} | {p.nombre} | inicio: {p.fecha_inicio.isoformat()} | {p.estado}")
 
 
 def ver_proyecto(usuario):
@@ -94,6 +94,20 @@ def quitar_empleado(usuario):
         print("Ese empleado no estaba asignado a este proyecto.")
 
 
+def cerrar_proyecto(usuario):
+    exigir_admin(usuario)
+    id_proyecto = solicitar_id("ID del proyecto: ")
+    if not confirmar("¿Cerrar el proyecto? Ya no admitirá registros ni cambios de horas"):
+        print("Cierre cancelado.")
+        return
+    try:
+        servicio.cerrar_proyecto(usuario, id_proyecto)
+    except ValueError as error:
+        print(f"No se cerró: {error}")
+        return
+    print("Proyecto cerrado. Sus datos y totales quedan disponibles para consulta.")
+
+
 OPCIONES = {
     "1": ("Crear proyecto", crear_proyecto),
     "2": ("Listar proyectos", listar_proyectos),
@@ -101,6 +115,7 @@ OPCIONES = {
     "4": ("Asignar empleado a proyecto", asignar_empleado),
     "5": ("Quitar empleado de proyecto", quitar_empleado),
     "6": ("Eliminar proyecto", eliminar_proyecto),
+    "7": ("Cerrar proyecto (solo administrador)", cerrar_proyecto),
 }
 
 

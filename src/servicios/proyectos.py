@@ -3,6 +3,7 @@
 from dominio.proyecto import Proyecto
 from persistencia.empleado_dao import EmpleadoDAO
 from persistencia.proyecto_dao import ProyectoDAO
+from persistencia.registro_tiempo_dao import RegistroTiempoDAO
 from servicios.permisos import exigir_admin
 
 
@@ -26,6 +27,23 @@ def eliminar_proyecto(usuario, id_proyecto):
     """Lanza ErrorIntegridad si el proyecto aún tiene empleados asignados."""
     exigir_admin(usuario)
     return ProyectoDAO.eliminar(id_proyecto)
+
+
+def cerrar_proyecto(usuario, id_proyecto):
+    """Solo admin. Rechaza el cierre si quedan registros pendientes."""
+    exigir_admin(usuario)
+    proyecto = ProyectoDAO.buscar_por_id(id_proyecto)
+    if proyecto is None:
+        raise ValueError("No existe un proyecto con ese ID.")
+    if proyecto.esta_cerrado:
+        raise ValueError("El proyecto ya está cerrado.")
+    pendientes = RegistroTiempoDAO.contar_pendientes(id_proyecto)
+    if pendientes:
+        raise ValueError(f"No se puede cerrar: quedan {pendientes} registro(s) pendiente(s).")
+    if not ProyectoDAO.cerrar(id_proyecto):
+        raise ValueError("No se cerró: el proyecto cambió o tiene registros pendientes.")
+    proyecto.estado = Proyecto.CERRADO
+    return proyecto
 
 
 def _cargar(id_empleado, id_proyecto):

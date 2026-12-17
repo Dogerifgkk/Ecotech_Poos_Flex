@@ -152,6 +152,18 @@ def migrar(cursor):
         "rol": ("TEXT NOT NULL DEFAULT 'empleado'" if es_sqlite
                 else "VARCHAR(10) NOT NULL DEFAULT 'empleado'"),
     })
+    _agregar_columnas_faltantes(cursor, "proyecto", {
+        "estado": ("TEXT NOT NULL DEFAULT 'activo'" if es_sqlite
+                   else "VARCHAR(10) NOT NULL DEFAULT 'activo'"),
+    })
+    _agregar_columnas_faltantes(cursor, "registro_tiempo", {
+        "estado": ("TEXT NOT NULL DEFAULT 'pendiente'" if es_sqlite
+                   else "VARCHAR(10) NOT NULL DEFAULT 'pendiente'"),
+        "motivo_rechazo": ("TEXT NOT NULL DEFAULT ''" if es_sqlite
+                           else "VARCHAR(255) NOT NULL DEFAULT ''"),
+        "revisado_por": "INTEGER" if es_sqlite else "INT NULL",
+        "fecha_revision": "TEXT" if es_sqlite else "DATE NULL",
+    })
     # empleado: atributos del UML que antes no se guardaban
     _agregar_columnas_faltantes(cursor, "empleado", {
         "direccion": ("TEXT NOT NULL DEFAULT ''" if es_sqlite
