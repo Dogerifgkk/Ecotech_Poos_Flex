@@ -36,6 +36,26 @@ class DepartamentoDAO:
         return [Departamento(n, d or "", id=i) for i, n, d in filas]
 
     @staticmethod
+    def buscar_por_id(id_dep):
+        """Leer un departamento (sin cargar sus empleados)."""
+        m = marcador()
+        with transaccion() as cursor:
+            cursor.execute(
+                f"SELECT id, nombre, descripcion FROM departamento WHERE id = {m}",
+                (id_dep,),
+            )
+            fila = cursor.fetchone()
+        return None if fila is None else Departamento(fila[1], fila[2] or "", id=fila[0])
+
+    @staticmethod
+    def eliminar(id_dep):
+        """Borra por ID. Lanza ErrorIntegridad si aún tiene empleados asignados."""
+        m = marcador()
+        with transaccion() as cursor:
+            cursor.execute(f"DELETE FROM departamento WHERE id = {m}", (id_dep,))
+            return cursor.rowcount
+
+    @staticmethod
     def buscar_con_empleados(id_dep):
         m = marcador()
         with transaccion() as cursor:

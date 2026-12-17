@@ -5,6 +5,9 @@ from persistencia.conexion import ErrorIntegridad
 from presentacion.comun import (confirmar, ejecutar_seguro, leer_opcional,
                                 leer_validado, solicitar_id)
 from presentacion.menu_indicadores import menu_indicadores
+from presentacion.menu_proyectos import menu_proyectos
+from presentacion.menu_tiempo import menu_tiempo
+
 
 from servicios import empleados as servicio
 from servicios.permisos import exigir_admin
@@ -53,7 +56,7 @@ def crear_empleado(usuario):
         fecha = leer_opcional("Inicio de contrato AAAA-MM-DD", Empleado.validar_fecha, None)
         salario = leer_opcional("Salario", Empleado.validar_salario, 0.0)
         try:
-            empleado = Empleado.registrar_empleado(
+            empleado = servicio.registrar_empleado(
                 usuario, nombre, correo, direccion=direccion, telefono=telefono,
                 fecha_inicio_contrato=fecha, salario=salario)
         except ValueError as error:          # por ejemplo, correo repetido
@@ -65,7 +68,7 @@ def crear_empleado(usuario):
 
 def listar_empleados(usuario):
     exigir_admin(usuario)   # primera instrucción de una acción administrativa
-    empleados = Empleado.listar_empleados(usuario)
+    empleados = servicio.listar_empleados(usuario)
     if not empleados:
         print("No hay empleados registrados.")
         return
@@ -75,7 +78,7 @@ def listar_empleados(usuario):
 
 def buscar_empleado(usuario):
     exigir_admin(usuario)   # primera instrucción de una acción administrativa
-    empleado = Empleado.buscar_empleado(usuario, solicitar_id())
+    empleado = servicio.buscar_empleado(usuario, solicitar_id())
     if empleado is None:
         print("No existe un empleado con ese ID.")
     else:
@@ -94,7 +97,7 @@ CAMPOS_EDITABLES = {
 
 def actualizar_empleado(usuario):
     exigir_admin(usuario)
-    empleado = Empleado.buscar_empleado(usuario, solicitar_id())
+    empleado = servicio.buscar_empleado(usuario, solicitar_id())
     if empleado is None:
         print("No existe un empleado con ese ID.")
         return
@@ -118,7 +121,7 @@ def actualizar_empleado(usuario):
         print("El dato es el mismo; no hay cambios.")
         return
     try:
-        filas = Empleado.actualizar_empleado(usuario, empleado, **{campo: nuevo})
+        filas = servicio.actualizar_empleado(usuario, empleado, **{campo: nuevo})
     except ValueError as error:
         print(f"No se actualizó: {error}")
         return
@@ -130,7 +133,7 @@ def actualizar_empleado(usuario):
 
 def eliminar_empleado(usuario):
     exigir_admin(usuario)   # primera instrucción de una acción administrativa
-    empleado = Empleado.buscar_empleado(usuario, solicitar_id())
+    empleado = servicio.buscar_empleado(usuario, solicitar_id())
     if empleado is None:
         print("No existe un empleado con ese ID.")
         return
@@ -139,7 +142,7 @@ def eliminar_empleado(usuario):
         print("Eliminación cancelada. El registro se conserva.")
         return
     try:
-        filas = Empleado.eliminar_empleado(usuario, empleado.id)
+        filas = servicio.eliminar_empleado(usuario, empleado.id)
     except ErrorIntegridad:
         # Una IntegrityError al borrar NO significa "correo duplicado":
         # aquí significa que otra tabla (por ejemplo usuario) referencia al empleado.
@@ -158,7 +161,7 @@ def crear_departamento(usuario):
     nombre = input("Nombre del departamento: ")
     descripcion = input("Descripción (opcional): ")
     try:
-        departamento = Empleado.crear_departamento(usuario, nombre, descripcion)
+        departamento = servicio.crear_departamento(usuario, nombre, descripcion)
     except ValueError as error:
         print(f"No se creó el departamento: {error}")
     else:
@@ -167,7 +170,7 @@ def crear_departamento(usuario):
 
 def seleccionar_departamento(usuario):
     exigir_admin(usuario)   # primera instrucción de una acción administrativa
-    departamentos = Empleado.listar_departamentos(usuario)
+    departamentos = servicio.listar_departamentos(usuario)
     if not departamentos:
         print("No hay departamentos registrados.")
         return None
@@ -183,14 +186,14 @@ def seleccionar_departamento(usuario):
 
 def asignar_departamento(usuario):
     exigir_admin(usuario)   # primera instrucción de una acción administrativa
-    empleado = Empleado.buscar_empleado(usuario, solicitar_id())
+    empleado = servicio.buscar_empleado(usuario, solicitar_id())
     if empleado is None:
         print("No existe ese empleado.")
         return
     departamento = seleccionar_departamento(usuario)
     if departamento is None:
         return
-    filas = Empleado.asignar_departamento(usuario, empleado, departamento)
+    filas = servicio.asignar_departamento(usuario, empleado, departamento)
     if filas == 1:
         print("Asignación guardada.")
     else:
@@ -200,7 +203,7 @@ def asignar_departamento(usuario):
 def mostrar_departamento(usuario):
     exigir_admin(usuario)   # primera instrucción de una acción administrativa
     id_dep = solicitar_id("ID del departamento: ")
-    departamento = Empleado.consultar_departamento(usuario, id_dep)
+    departamento = servicio.consultar_departamento(usuario, id_dep)
     if departamento is None:
         print("No existe ese departamento.")
         return
@@ -225,7 +228,7 @@ def imprimir_reportes(empleados, departamento):
 def mostrar_reportes(usuario):
     exigir_admin(usuario)   # primera instrucción de una acción administrativa
     id_dep = solicitar_id("ID del departamento para el reporte: ")
-    empleados, departamento = Empleado.datos_para_reportes(usuario, id_dep)
+    empleados, departamento = servicio.datos_para_reportes(usuario, id_dep)
     if departamento is None:
         print("No existe ese departamento.")
         return
@@ -234,7 +237,7 @@ def mostrar_reportes(usuario):
 
 # ---------- opciones para cualquier sesión ----------
 def mi_ficha(usuario):
-    empleado = Empleado.consultar_mi_ficha(usuario)
+    empleado = servicio.consultar_mi_ficha(usuario)
     if empleado is None:
         print("No se encontró tu ficha de empleado.")
     else:
@@ -243,6 +246,42 @@ def mi_ficha(usuario):
 
 def abrir_indicadores(usuario):
     menu_indicadores(usuario)
+
+
+def abrir_proyectos(usuario):
+    menu_proyectos(usuario)
+
+
+def abrir_tiempo(usuario):
+    menu_tiempo(usuario)
+
+
+def ver_departamentos(usuario):
+    exigir_admin(usuario)
+    departamentos = servicio.listar_departamentos(usuario)
+    if not departamentos:
+        print("No hay departamentos registrados.")
+        return
+    for d in departamentos:
+        print(f"{d.id} | {d.nombre} | {d.descripcion or '(sin descripción)'}")
+
+
+def eliminar_departamento(usuario):
+    exigir_admin(usuario)
+    departamento = servicio.consultar_departamento(usuario, solicitar_id("ID del departamento: "))
+    if departamento is None:
+        print("No existe ese departamento.")
+        return
+    print(f"{departamento.nombre} ({len(departamento.empleados)} empleado(s))")
+    if not confirmar(f"¿Eliminar el departamento {departamento.nombre}?"):
+        print("Eliminación cancelada. El registro se conserva.")
+        return
+    try:
+        filas = servicio.eliminar_departamento(usuario, departamento.id)
+    except ErrorIntegridad:
+        print("No se puede eliminar: el departamento tiene empleados. Reasígnalos primero.")
+        return
+    print("Departamento eliminado." if filas == 1 else "Vuelve a consultar el estado del departamento.")
 
 
 def opciones():
@@ -261,8 +300,12 @@ def opciones():
         "10": ("Crear cuenta de usuario", crear_cuenta),
         "11": ("Indicadores (UF / dólar)", abrir_indicadores),
         "12": ("Mi ficha", mi_ficha),
+        "13": ("Listar departamentos", ver_departamentos),
+        "14": ("Eliminar departamento", eliminar_departamento),
+        "15": ("Proyectos", abrir_proyectos),
+        "16": ("Registro de tiempo de trabajo", abrir_tiempo),
     }
-OPCIONES_EMPLEADO = ("11", "12")
+OPCIONES_EMPLEADO = ("11", "12", "16")
 
 
 def opciones_visibles(usuario):

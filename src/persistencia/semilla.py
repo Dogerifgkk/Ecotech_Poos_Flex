@@ -6,6 +6,10 @@ from empleado import Empleado
 from persistencia.departamento_dao import DepartamentoDAO
 from persistencia.empleado_dao import EmpleadoDAO
 from persistencia.usuario_dao import UsuarioDAO
+from persistencia.proyecto_dao import ProyectoDAO
+from persistencia.registro_tiempo_dao import RegistroTiempoDAO
+from dominio.registro_tiempo import RegistroTiempo
+from dominio.proyecto import Proyecto
 
 DEPARTAMENTOS = [
     ("Soporte", "Atención y soporte técnico"),
@@ -26,6 +30,22 @@ EMPLEADOS = [
      "Av. Matta 890, Santiago", "+56 9 5555 1234", "2023-09-04", 1100000),
     ("pedro soto", "pedro@ecotech.cl", None,       # sin departamento y sin cuenta
      "", "", "2025-02-17", 850000),
+]
+
+# (nombre, descripción, inicio, correos de los empleados asignados)
+PROYECTOS = [
+    ("Portal Web EcoTech", "Sitio web para clientes", "2025-03-01",
+     ["ana@ecotech.cl", "luis@ecotech.cl", "marta@ecotech.cl"]),
+    ("Migración a la Nube", "Traslado de servidores", "2025-06-15",
+     ["luis@ecotech.cl"]),
+    ("Proyecto sin equipo", "Aún sin empleados asignados", "2025-09-01", []),
+]
+
+# (correo del empleado, proyecto, fecha, horas, descripción)
+HORAS = [
+    ("ana@ecotech.cl", "Portal Web EcoTech", "2025-10-06", 4, "Diseño de pantallas"),
+    ("ana@ecotech.cl", "Portal Web EcoTech", "2025-10-07", 3.5, "Pruebas de formularios"),
+    ("luis@ecotech.cl", "Migración a la Nube", "2025-10-06", 6, "Copia de respaldos"),
 ]
 
 # (usuario, contraseña de prueba, correo del empleado, rol)
@@ -62,3 +82,26 @@ def sembrar():
         empleado = EmpleadoDAO.buscar_por_correo(correo)
         if empleado is not None and UsuarioDAO.buscar_por_empleado_id(empleado.id) is None:
             registrar_usuario(usuario, clave, empleado.id, rol=rol)
+
+    proyectos = {p.nombre: p for p in ProyectoDAO.listar()}
+    for nombre, descripcion, inicio, correos in PROYECTOS:
+        if nombre not in proyectos:
+            proyectos[nombre] = ProyectoDAO.insertar(Proyecto(nombre, descripcion, inicio))
+        proyecto = ProyectoDAO.buscar_con_empleados(proyectos[nombre].id)
+        ya_asignados = {e.id for e in proyecto.empleados}
+        for correo in correos:
+            empleado = EmpleadoDAO.buscar_por_correo(correo)
+            if empleado is not None and empleado.id not in ya_asignados:
+                ProyectoDAO.asignar(empleado.id, proyecto.id)
+
+    # Las horas de ejemplo se cargan una sola vez (si aún no hay ninguna registrada).
+    hay_horas = any(RegistroTiempoDAO.listar_por_empleado(e.id)
+                    for e in EmpleadoDAO.listar())
+    if not hay_horas:
+        for correo, nombre_proy, fecha, horas, descripcion in HORAS:
+            empleado = EmpleadoDAO.buscar_por_correo(correo)
+            proyecto = proyectos.get(nombre_proy)
+            if empleado is None or proyecto is None:
+                continue
+            registro = empleado.registrar_horas(fecha, horas, descripcion, proyecto)
+            RegistroTiempoDAO.insertar(registro, empleado.id)

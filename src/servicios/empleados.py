@@ -75,6 +75,17 @@ def listar_departamentos(usuario):
     return DepartamentoDAO.listar()
 
 
+def buscar_departamento(usuario, id_departamento):
+    exigir_admin(usuario)
+    return DepartamentoDAO.buscar_por_id(id_departamento)
+
+
+def eliminar_departamento(usuario, id_departamento):
+    """Lanza ErrorIntegridad si el departamento todavía tiene empleados."""
+    exigir_admin(usuario)
+    return DepartamentoDAO.eliminar(id_departamento)
+
+
 def asignar_departamento(usuario, empleado, departamento):
     """El dominio relaciona los objetos; el DAO guarda la clave foránea."""
     exigir_admin(usuario)

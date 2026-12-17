@@ -74,7 +74,58 @@ SQL_MYSQL = {
         )''',
 }
 
-ORDEN = ["departamento", "empleado", "usuario", "indicador"]   # respeta las FK
+SQL_SQLITE["proyecto"] = '''
+    CREATE TABLE IF NOT EXISTS proyecto (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nombre TEXT NOT NULL,
+        descripcion TEXT NOT NULL DEFAULT '',
+        fecha_inicio TEXT NOT NULL
+    )'''
+SQL_SQLITE["empleado_proyecto"] = '''
+    CREATE TABLE IF NOT EXISTS empleado_proyecto (
+        empleado_id INTEGER NOT NULL REFERENCES empleado(id),
+        proyecto_id INTEGER NOT NULL REFERENCES proyecto(id),
+        PRIMARY KEY (empleado_id, proyecto_id)
+    )'''
+SQL_MYSQL["proyecto"] = '''
+    CREATE TABLE IF NOT EXISTS proyecto (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        nombre VARCHAR(100) NOT NULL,
+        descripcion VARCHAR(255) NOT NULL DEFAULT '',
+        fecha_inicio DATE NOT NULL
+    )'''
+SQL_MYSQL["empleado_proyecto"] = '''
+    CREATE TABLE IF NOT EXISTS empleado_proyecto (
+        empleado_id INT NOT NULL,
+        proyecto_id INT NOT NULL,
+        PRIMARY KEY (empleado_id, proyecto_id),
+        FOREIGN KEY (empleado_id) REFERENCES empleado(id),
+        FOREIGN KEY (proyecto_id) REFERENCES proyecto(id)
+    )'''
+
+SQL_SQLITE["registro_tiempo"] = '''
+    CREATE TABLE IF NOT EXISTS registro_tiempo (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        empleado_id INTEGER NOT NULL REFERENCES empleado(id),
+        proyecto_id INTEGER NOT NULL REFERENCES proyecto(id),
+        fecha TEXT NOT NULL,
+        horas REAL NOT NULL,
+        descripcion TEXT NOT NULL DEFAULT ''
+    )'''
+SQL_MYSQL["registro_tiempo"] = '''
+    CREATE TABLE IF NOT EXISTS registro_tiempo (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        empleado_id INT NOT NULL,
+        proyecto_id INT NOT NULL,
+        fecha DATE NOT NULL,
+        horas DOUBLE NOT NULL,
+        descripcion VARCHAR(255) NOT NULL DEFAULT '',
+        FOREIGN KEY (empleado_id) REFERENCES empleado(id),
+        FOREIGN KEY (proyecto_id) REFERENCES proyecto(id)
+    )'''
+
+ORDEN = ["departamento", "empleado", "usuario", "indicador",
+         "proyecto", "empleado_proyecto", "registro_tiempo"]   # respeta las FK
 
 
 def _columnas(cursor, tabla):

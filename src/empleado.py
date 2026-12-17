@@ -21,6 +21,8 @@ class Empleado:
         self.fecha_inicio_contrato = fecha_inicio_contrato or date.today()
         self.salario = salario                # pasa por el setter (valida)
         self.departamento = None              # pasa por el setter (valida)
+        self._proyectos = []                  # relación muchos a muchos con Proyecto
+        self._registros = []                  # horas trabajadas (RegistroTiempo)
 
     # ---------- validadores reutilizables (también los usa la consola) ----------
     @staticmethod
@@ -167,6 +169,30 @@ class Empleado:
         if valor is not None and not isinstance(valor, Departamento):
             raise ValueError("Asigna un Departamento o None.")
         self._departamento = valor
+
+    # Relación Empleado 0..* — 0..* Proyecto (la coordina Proyecto.agregar_empleado)
+    @property
+    def proyectos(self):
+        return list(self._proyectos)          # copia: no se modifica desde afuera
+
+    def _registrar_proyecto(self, proyecto):
+        if proyecto not in self._proyectos:
+            self._proyectos.append(proyecto)
+
+    def _quitar_proyecto(self, proyecto):
+        if proyecto in self._proyectos:
+            self._proyectos.remove(proyecto)
+
+    # Registro de tiempo de trabajo
+    @property
+    def registros(self):
+        return list(self._registros)          # copia: no se modifica desde afuera
+
+    def registrar_horas(self, fecha, horas, descripcion, proyecto):
+        from dominio.registro_tiempo import RegistroTiempo   # import local: evita ciclo
+        registro = RegistroTiempo(fecha, horas, descripcion, proyecto)
+        self._registros.append(registro)
+        return registro
 
     def obtener_datos(self):
         return {
